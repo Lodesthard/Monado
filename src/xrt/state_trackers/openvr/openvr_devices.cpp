@@ -141,6 +141,9 @@ Devices::removeDeviceLocked(openvr_logger &logger, vr::TrackedDeviceIndex_t inde
 
 	// Reset the slot, this releases the pose space.
 	device = Device();
+
+	this->events->trackedDeviceUserInteractionEnded(index);
+	this->events->trackedDeviceDeactivated(index);
 }
 
 xrt_result_t
