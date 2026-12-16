@@ -12,6 +12,8 @@
 #include "common/openvr_error.hpp"
 #include "common/openvr_logger.hpp"
 
+#include "glue/g_catch_guard.hpp"
+
 #include "XRTVRApplications.hpp"
 #include "XRTVRChaperone.hpp"
 #include "XRTVRChaperoneSetup.hpp"
@@ -56,7 +58,7 @@ namespace xrt::state_trackers::openvr {
 
 vr::EVRInitError
 XRTVRClientCore_003::Init(vr::EVRApplicationType eApplicationType, const char *pStartupInfo)
-{
+try {
 	openvr_logger logger;
 	OPENVR_LOGGER_INIT(logger);
 
@@ -139,13 +141,20 @@ XRTVRClientCore_003::Init(vr::EVRApplicationType eApplicationType, const char *p
 		return xretToInitError(xret);
 	}
 
+	xret = xrt_system_devices_create_io_cache(this->xsysd, this->xso, &this->xic);
+	if (xret != XRT_SUCCESS) {
+		OPENVR_LOG_ERROR_XRET(logger, "Failed to create xrt_io_cache", xret);
+		return xretToInitError(xret);
+	}
+
 	this->events = std::make_shared<Events>(this->xs);
 	this->compositor = std::make_shared<Compositor>(this->xsysd, this->xcn, this->xsysc, this->events);
-	this->devices = std::make_shared<Devices>(logger, this->xso, this->xsysd, this->events);
+	this->devices = std::make_shared<Devices>(logger, this->xso, this->xsysd, this->xic, this->events);
 	this->input = std::make_shared<Input>();
 
 	return vr::EVRInitError::VRInitError_None;
 }
+G_CATCH_GUARDS_WITH_RETURN(vr::EVRInitError::VRInitError_Init_Internal)
 
 void
 XRTVRClientCore_003::Cleanup()
@@ -158,6 +167,10 @@ XRTVRClientCore_003::Cleanup()
 	this->devices.reset();
 	this->compositor.reset();
 	this->events.reset();
+
+	if (this->xic) {
+		xrt_io_cache_destroy(&this->xic);
+	}
 
 	if (this->xs) {
 		xrt_session_destroy(&this->xs);
