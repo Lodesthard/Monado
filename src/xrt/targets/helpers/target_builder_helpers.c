@@ -8,6 +8,7 @@
  * @ingroup xrt_iface
  */
 
+#include "xrt/xrt_config_drivers.h"
 #include "xrt/xrt_prober.h"
 #include "xrt/xrt_system.h"
 #include "xrt/xrt_tracking.h"
@@ -22,10 +23,69 @@
 
 #include "target_builder_helpers.h"
 
+#ifdef XRT_BUILD_DRIVER_CV1TOUCH
+#include "cv1touch/cv1touch_interface.h"
+#endif
+
 
 DEBUG_GET_ONCE_FLOAT_OPTION(tracking_origin_offset_x, "XRT_TRACKING_ORIGIN_OFFSET_X", 0.0f)
 DEBUG_GET_ONCE_FLOAT_OPTION(tracking_origin_offset_y, "XRT_TRACKING_ORIGIN_OFFSET_Y", 0.0f)
 DEBUG_GET_ONCE_FLOAT_OPTION(tracking_origin_offset_z, "XRT_TRACKING_ORIGIN_OFFSET_Z", 0.0f)
+
+
+/*
+ *
+ * Helper functions.
+ *
+ */
+
+#ifdef XRT_BUILD_DRIVER_CV1TOUCH
+/*!
+ * cv1touchd tracks Rift CV1 Touch controllers by itself, so they work with any
+ * headset: while it runs they take the hand roles.
+ */
+static void
+add_cv1touch_controllers(struct xrt_system_devices *xsysd, struct t_builder_options *tbo)
+{
+	struct xrt_device *touch[2] = {NULL, NULL};
+
+	if (xsysd->static_xdev_count + 2 > XRT_SYSTEM_MAX_DEVICES) {
+		U_LOG_W("No room for the cv1touch controllers");
+		return;
+	}
+	if (cv1touch_create_devices(touch) != 2) {
+		return;
+	}
+	struct xrt_device *old_left = tbo->left;
+	struct xrt_device *old_right = tbo->right;
+	if (old_left != NULL || old_right != NULL) {
+		U_LOG_I("cv1touch controllers take the hand roles");
+	}
+
+	// Clear hand-tracking roles that pointed at a displaced controller.
+	if (old_left != NULL) {
+		if (tbo->hand_tracking.unobstructed.left == old_left) {
+			tbo->hand_tracking.unobstructed.left = NULL;
+		}
+		if (tbo->hand_tracking.conforming.left == old_left) {
+			tbo->hand_tracking.conforming.left = NULL;
+		}
+	}
+	if (old_right != NULL) {
+		if (tbo->hand_tracking.unobstructed.right == old_right) {
+			tbo->hand_tracking.unobstructed.right = NULL;
+		}
+		if (tbo->hand_tracking.conforming.right == old_right) {
+			tbo->hand_tracking.conforming.right = NULL;
+		}
+	}
+
+	xsysd->static_xdevs[xsysd->static_xdev_count++] = touch[0];
+	xsysd->static_xdevs[xsysd->static_xdev_count++] = touch[1];
+	tbo->left = touch[0];
+	tbo->right = touch[1];
+}
+#endif
 
 
 /*
@@ -128,6 +188,10 @@ t_builder_roles_helper_open_system(struct xrt_builder *xb,
 	    xfctx,  // xfctx
 	    &tbo);  // tbo
 	U_LOG_CHK_AND_RET(u_log_get_global_level(), xret, "fn");
+
+#ifdef XRT_BUILD_DRIVER_CV1TOUCH
+	add_cv1touch_controllers(xsysd, &tbo);
+#endif
 
 	/*
 	 * Assign to role(s).
