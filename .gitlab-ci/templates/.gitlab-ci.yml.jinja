@@ -226,11 +226,11 @@ ipc-32-64-compatibility:
   stage: check
   extends:
     - .build-rules
-  dependencies: ["debian:bookworm", "debian:bookworm:32bit"]
-  needs: ["debian:bookworm", "debian:bookworm:32bit"]
+  dependencies: ["debian:trixie:debug", "debian:trixie:32bit"]
+  needs: ["debian:trixie:debug", "debian:trixie:32bit"]
   script:
-    - diff -du "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
-    - cmp "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
+    - diff -du "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
+    - cmp "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
 
 ubuntu:noble:clang-tidy:
   extends:

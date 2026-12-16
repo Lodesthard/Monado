@@ -135,12 +135,6 @@ win:container_prep:
 .monado.variables.debian:trixie:
   variables:
     FDO_DISTRIBUTION_VERSION: "trixie"
-    FDO_DISTRIBUTION_TAG: "2026-12-09"
-
-# Variables for build and usage of Debian bookworm image
-.monado.variables.debian:bookworm:
-  variables:
-    FDO_DISTRIBUTION_VERSION: "bookworm"
     FDO_DISTRIBUTION_TAG: "2026-12-15"
 
 # Variables for build and usage of Debian trixie-ndk image
@@ -149,12 +143,6 @@ win:container_prep:
     FDO_DISTRIBUTION_VERSION: "trixie"
     FDO_DISTRIBUTION_TAG: "2026-12-15"
     FDO_REPO_SUFFIX: ndk
-
-# Variables for build and usage of Ubuntu jammy image
-.monado.variables.ubuntu:jammy:
-  variables:
-    FDO_DISTRIBUTION_VERSION: "22.04"
-    FDO_DISTRIBUTION_TAG: "2026-09-15"
 
 # Variables for build and usage of Ubuntu noble image
 .monado.variables.ubuntu:noble:
@@ -184,19 +172,7 @@ debian:trixie:container_prep:
     - .fdo.container-build@debian # from ci-templates
 
   variables:
-    FDO_DISTRIBUTION_PACKAGES: 'build-essential ca-certificates clang cmake curl debhelper devscripts doxygen dput-ng gettext-base git glslang-tools graphviz libbluetooth-dev libbsd-dev libceres-dev libcjson-dev libdbus-1-dev libdistro-info-perl libegl1-mesa-dev libeigen3-dev libgl1-mesa-dev libglvnd-dev libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev libhidapi-dev libopencv-dev libsdl2-dev libsystemd-dev libudev-dev libusb-1.0-0-dev libuvc-dev libv4l-dev libvulkan-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb-randr0-dev libxrandr-dev libxxf86vm-dev ninja-build pandoc patch pipx pkg-config python3 python3-click python3-pip reprepro unzip wayland-protocols wget'
-    FDO_DISTRIBUTION_EXEC: 'env FDO_CI_CONCURRENT=${FDO_CI_CONCURRENT} bash .gitlab-ci/i386_and_proclamation_container_prep.sh'
-
-# Make Debian bookworm image
-debian:bookworm:container_prep:
-  stage: container_prep
-  extends:
-    - .container-rules
-    - .monado.variables.debian:bookworm
-    - .fdo.container-build@debian # from ci-templates
-
-  variables:
-    FDO_DISTRIBUTION_PACKAGES: 'build-essential ca-certificates cmake curl debhelper devscripts dput-ng gettext-base git glslang-tools libbluetooth-dev libbsd-dev libceres-dev libcjson-dev libdbus-1-dev libdistro-info-perl libegl1-mesa-dev libeigen3-dev libgl1-mesa-dev libglvnd-dev libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev libhidapi-dev libopencv-dev libsdl2-dev libsystemd-dev libudev-dev libusb-1.0-0-dev libuvc-dev libv4l-dev libvulkan-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb-randr0-dev libxrandr-dev libxxf86vm-dev ninja-build pahole pandoc patch pkg-config python3 python3-pip unzip wayland-protocols wget'
+    FDO_DISTRIBUTION_PACKAGES: 'build-essential ca-certificates clang cmake curl debhelper devscripts doxygen dput-ng gettext-base git glslang-tools graphviz libbluetooth-dev libbsd-dev libceres-dev libcjson-dev libdbus-1-dev libdistro-info-perl libegl1-mesa-dev libeigen3-dev libgl1-mesa-dev libglvnd-dev libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev libhidapi-dev libopencv-dev libsdl2-dev libsystemd-dev libudev-dev libusb-1.0-0-dev libuvc-dev libv4l-dev libvulkan-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb-randr0-dev libxrandr-dev libxxf86vm-dev ninja-build pahole pandoc patch pipx pkg-config python3 python3-click python3-pip reprepro unzip wayland-protocols wget'
     FDO_DISTRIBUTION_EXEC: 'env FDO_CI_CONCURRENT=${FDO_CI_CONCURRENT} bash .gitlab-ci/i386_and_proclamation_container_prep.sh'
 
 # Make Debian trixie-ndk image
@@ -210,17 +186,6 @@ debian:trixie-ndk:container_prep:
   variables:
     FDO_DISTRIBUTION_PACKAGES: 'ca-certificates cmake default-jdk-headless git glslang-tools libeigen3-dev meson ninja-build pkg-config python3 unzip wget'
     FDO_DISTRIBUTION_EXEC: 'env FDO_CI_CONCURRENT=${FDO_CI_CONCURRENT} bash .gitlab-ci/android_container_prep.sh'
-
-# Make Ubuntu jammy image
-ubuntu:jammy:container_prep:
-  stage: container_prep
-  extends:
-    - .container-rules
-    - .monado.variables.ubuntu:jammy
-    - .fdo.container-build@ubuntu # from ci-templates
-
-  variables:
-    FDO_DISTRIBUTION_PACKAGES: 'build-essential ca-certificates cmake curl debhelper devscripts dput-ng gettext-base git glslang-tools libbluetooth-dev libbsd-dev libceres-dev libcjson-dev libdbus-1-dev libdistro-info-perl libegl1-mesa-dev libeigen3-dev libgl1-mesa-dev libglvnd-dev libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev libhidapi-dev libopencv-dev libsdl2-dev libsystemd-dev libudev-dev libusb-1.0-0-dev libuvc-dev libv4l-dev libvulkan-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb-randr0-dev libxrandr-dev libxxf86vm-dev ninja-build pandoc patch pkg-config python3 unzip wayland-protocols wget'
 
 # Make Ubuntu noble image
 ubuntu:noble:container_prep:
@@ -272,35 +237,11 @@ alpine:container_prep:
       - runner_system_failure
 
 
-# Base for using Debian bookworm image
-.monado.image.debian:bookworm:
-  extends:
-    - .monado.variables.debian:bookworm
-    - .fdo.distribution-image@debian # from ci-templates
-    - .build-rules
-  retry:
-    max: 2
-    when:
-      - runner_system_failure
-
-
 # Base for using Debian trixie-ndk image
 .monado.image.debian:trixie-ndk:
   extends:
     - .monado.variables.debian:trixie-ndk
     - .fdo.suffixed-image@debian # from ci-templates
-    - .build-rules
-  retry:
-    max: 2
-    when:
-      - runner_system_failure
-
-
-# Base for using Ubuntu jammy image
-.monado.image.ubuntu:jammy:
-  extends:
-    - .monado.variables.ubuntu:jammy
-    - .fdo.distribution-image@ubuntu # from ci-templates
     - .build-rules
   retry:
     max: 2
@@ -453,6 +394,22 @@ debian:trixie:feature-service-off:
     - cd build && ctest --output-on-failure
 
 
+debian:trixie:debug:
+  stage: build
+  extends:
+    - .monado.image.debian:trixie
+
+  script:
+    - .gitlab-ci/prebuild.sh
+    - .gitlab-ci/ci-cmake-build.sh -DCMAKE_BUILD_TYPE=Debug
+    - mkdir -p "debian:trixie:debug"
+    - pahole --sizes --class_name file://build/ipc-structs.txt build/src/xrt/targets/openxr/libopenxr_monado.so > "debian:trixie:debug/ipc-sizes.txt"
+    - cd build && ctest --output-on-failure
+
+  artifacts:
+    paths:
+      - debian:trixie:debug/ipc-sizes.txt
+
 debian:trixie:32bit:
   stage: build
   extends:
@@ -460,9 +417,14 @@ debian:trixie:32bit:
 
   script:
     - .gitlab-ci/prebuild.sh
-    - .gitlab-ci/ci-cmake-build.sh -DCMAKE_TOOLCHAIN_FILE=.gitlab-ci/i386.cmake -DXRT_HAVE_OPENCV=OFF
+    - .gitlab-ci/ci-cmake-build.sh -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=.gitlab-ci/i386.cmake -DXRT_HAVE_OPENCV=OFF
+    - mkdir -p "debian:trixie:32bit"
+    - pahole --sizes --class_name file://build/ipc-structs.txt build/src/xrt/targets/openxr/libopenxr_monado.so > "debian:trixie:32bit/ipc-sizes.txt"
     - cd build && ctest --output-on-failure
 
+  artifacts:
+    paths:
+      - debian:trixie:32bit/ipc-sizes.txt
 
 debian:trixie:examples:
   stage: build
@@ -472,38 +434,6 @@ debian:trixie:examples:
   script:
     - .gitlab-ci/prebuild.sh
     - .gitlab-ci/ci-cmake-build-examples.sh derived_runtime
-
-debian:bookworm:
-  stage: build
-  extends:
-    - .monado.image.debian:bookworm
-
-  script:
-    - .gitlab-ci/prebuild.sh
-    - .gitlab-ci/ci-cmake-build.sh -DCMAKE_BUILD_TYPE=Debug
-    - mkdir -p "debian:bookworm"
-    - pahole --sizes --class_name file://build/ipc-structs.txt build/src/xrt/targets/openxr/libopenxr_monado.so > "debian:bookworm/ipc-sizes.txt"
-    - cd build && ctest --output-on-failure
-
-  artifacts:
-    paths:
-      - debian:bookworm/ipc-sizes.txt
-
-debian:bookworm:32bit:
-  stage: build
-  extends:
-    - .monado.image.debian:bookworm
-
-  script:
-    - .gitlab-ci/prebuild.sh
-    - .gitlab-ci/ci-cmake-build.sh -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=.gitlab-ci/i386.cmake
-    - mkdir -p "debian:bookworm:32bit"
-    - pahole --sizes --class_name file://build/ipc-structs.txt build/src/xrt/targets/openxr/libopenxr_monado.so > "debian:bookworm:32bit/ipc-sizes.txt"
-    - cd build && ctest --output-on-failure
-
-  artifacts:
-    paths:
-      - debian:bookworm:32bit/ipc-sizes.txt
 
 ndk:armeabi-v7a:
   stage: build
@@ -642,17 +572,6 @@ android:inProcessRelease:
     paths:
       - src/xrt/targets/openxr_android/build/outputs/apk/inProcess
 
-ubuntu:jammy:
-  stage: build
-  extends:
-    - .monado.image.ubuntu:jammy
-
-  script:
-    - .gitlab-ci/prebuild.sh
-    - .gitlab-ci/ci-cmake-build.sh
-    - cd build && ctest --output-on-failure
-
-
 ubuntu:noble:
   stage: build
   extends:
@@ -663,6 +582,9 @@ ubuntu:noble:
     - .gitlab-ci/ci-cmake-build.sh
     - cd build && ctest --output-on-failure
 
+  artifacts:
+    paths:
+      - build
 
 arch:
   stage: build
@@ -716,11 +638,11 @@ ipc-32-64-compatibility:
   stage: check
   extends:
     - .build-rules
-  dependencies: ["debian:bookworm", "debian:bookworm:32bit"]
-  needs: ["debian:bookworm", "debian:bookworm:32bit"]
+  dependencies: ["debian:trixie:debug", "debian:trixie:32bit"]
+  needs: ["debian:trixie:debug", "debian:trixie:32bit"]
   script:
-    - diff -du "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
-    - cmp "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
+    - diff -du "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
+    - cmp "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
 
 ubuntu:noble:clang-tidy:
   extends:
@@ -744,60 +666,6 @@ debian:trixie:package:
     DISTRO: debian
     CODENAME: trixie
     DEB_VERSION_SUFFIX: bpo13
-  stage: package
-  before_script:
-    - git config --global user.name Monado CI
-    - git config --global user.email rylie.pavlik@collabora.com
-  script:
-    - .gitlab-ci/prebuild.sh
-    # Prep the source tree
-    - git clean -dfx
-    # Call this script to build binary and source packages.
-    # Can try locally by exporting the right variables and passing -B to get only a binary package to avoid complaints.
-    - .gitlab-ci/build-and-submit-package.sh
-  artifacts:
-    paths:
-      - "incoming/"
-    expire_in: 2 days
-
-debian:bookworm:package:
-  extends:
-    - .monado.image.debian:bookworm
-    - .monado.packaging.conditions
-  variables:
-    GIT_STRATEGY: clone
-    DEBFULLNAME: "Monado CI"
-    DEBEMAIL: "rylie.pavlik@collabora.com"
-    DISTRO: debian
-    CODENAME: bookworm
-    DEB_VERSION_SUFFIX: bpo12
-  stage: package
-  before_script:
-    - git config --global user.name Monado CI
-    - git config --global user.email rylie.pavlik@collabora.com
-  script:
-    - .gitlab-ci/prebuild.sh
-    # Prep the source tree
-    - git clean -dfx
-    # Call this script to build binary and source packages.
-    # Can try locally by exporting the right variables and passing -B to get only a binary package to avoid complaints.
-    - .gitlab-ci/build-and-submit-package.sh
-  artifacts:
-    paths:
-      - "incoming/"
-    expire_in: 2 days
-
-ubuntu:jammy:package:
-  extends:
-    - .monado.image.ubuntu:jammy
-    - .monado.packaging.conditions
-  variables:
-    GIT_STRATEGY: clone
-    DEBFULLNAME: "Monado CI"
-    DEBEMAIL: "rylie.pavlik@collabora.com"
-    DISTRO: ubuntu
-    CODENAME: jammy
-    DEB_VERSION_SUFFIX: ubuntu2204
   stage: package
   before_script:
     - git config --global user.name Monado CI
@@ -849,8 +717,6 @@ reprepro:package:
     - .monado.packaging.conditions
   needs:
     - debian:trixie:package
-    - debian:bookworm:package
-    - ubuntu:jammy:package
     - ubuntu:noble:package
   script:
     - bash .gitlab-ci/reprepro.sh
