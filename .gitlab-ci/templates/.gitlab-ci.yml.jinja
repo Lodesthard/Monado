@@ -226,31 +226,21 @@ ipc-32-64-compatibility:
   stage: check
   extends:
     - .build-rules
-  dependencies: ["debian:bookworm", "debian:bookworm:32bit"]
-  needs: ["debian:bookworm", "debian:bookworm:32bit"]
+  dependencies: ["debian:trixie:debug", "debian:trixie:32bit"]
+  needs: ["debian:trixie:debug", "debian:trixie:32bit"]
   script:
-    - diff -du "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
-    - cmp "debian:bookworm/ipc-sizes.txt" "debian:bookworm:32bit/ipc-sizes.txt"
+    - diff -du "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
+    - cmp "debian:trixie:debug/ipc-sizes.txt" "debian:trixie:32bit/ipc-sizes.txt"
 
-debian:trixie:clang-tidy:
+ubuntu:noble:clang-tidy:
   extends:
     - .build-rules
-    - .monado.image.debian:trixie
+    - .monado.image.ubuntu:noble
   stage: check
   needs:
-    - debian:trixie
+    - ubuntu:noble
   script:
-    - run-clang-tidy -quiet -allow-no-checks -p build
-
-ndk:arm64-v8a:clang-tidy:
-  extends:
-    - .build-rules
-    - .monado.image.debian:trixie-ndk
-  stage: check
-  needs:
-    - ndk:arm64-v8a
-  script:
-    - run-clang-tidy -quiet -allow-no-checks -p build
+    - run-clang-tidy-20 -quiet -allow-no-checks -p build
 
 {% for distro in distributions -%} {%- for image in distro.images if "deb_version_suffix" in image %}
 

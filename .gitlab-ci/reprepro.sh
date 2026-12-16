@@ -40,26 +40,6 @@ else
     echo "Skipping trixie - no artifact found"
 fi
 
-# bookworm
-if [ -f "incoming/bookworm.distro" ]; then
-    VERSION=$(cat incoming/bookworm.distro)
-    echo "Signing and processing bookworm: ${VERSION}"
-    debsign -k "${MONADO_GPG_FINGERPRINT}" -p "gpg --batch --no-tty --yes --pinentry-mode loopback --passphrase ${MONADO_GPG_PASSPHRASE}" "incoming/monado_${VERSION}_amd64.changes"
-    reprepro -V --ignore=wrongdistribution -b repo include bookworm "incoming/monado_${VERSION}_amd64.changes"
-else
-    echo "Skipping bookworm - no artifact found"
-fi
-
-# jammy
-if [ -f "incoming/jammy.distro" ]; then
-    VERSION=$(cat incoming/jammy.distro)
-    echo "Signing and processing jammy: ${VERSION}"
-    debsign -k "${MONADO_GPG_FINGERPRINT}" -p "gpg --batch --no-tty --yes --pinentry-mode loopback --passphrase ${MONADO_GPG_PASSPHRASE}" "incoming/monado_${VERSION}_amd64.changes"
-    reprepro -V --ignore=wrongdistribution -b repo include jammy "incoming/monado_${VERSION}_amd64.changes"
-else
-    echo "Skipping jammy - no artifact found"
-fi
-
 # noble
 if [ -f "incoming/noble.distro" ]; then
     VERSION=$(cat incoming/noble.distro)
